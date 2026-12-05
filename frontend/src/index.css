@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #111111;
+}
+
+body {
+  background-color: #111111;
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+/* Subtle Arabian geometric radial backdrop texture */
+.arabian-mesh {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(242, 140, 40, 0.12), transparent 42%),
+    radial-gradient(circle at 82% 28%, rgba(217, 155, 53, 0.08), transparent 38%),
+    radial-gradient(circle at 50% 90%, rgba(242, 140, 40, 0.06), transparent 45%);
+}
+
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(217, 155, 53, 0.5), transparent);
+}
+
+/* Custom subtle dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #111111;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b2b2b;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f28c28;
+}
