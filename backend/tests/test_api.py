@@ -2,6 +2,7 @@ import json
 import os
 import sys
 import pytest
+from sqlalchemy import inspect
 
 BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BACKEND_DIR not in sys.path:
@@ -14,6 +15,7 @@ from auth import hash_password
 from seed import seed_database
 from config import normalize_database_url
 from sqlalchemy.engine import URL
+from init_db import initialize_database
 
 
 def test_postgres_database_url_normalization():
@@ -36,6 +38,28 @@ def test_app_initializes_with_postgres_engine_without_connecting():
     })
     with app.app_context():
         assert db.engine.dialect.name == "postgresql"
+
+
+def test_initialize_database_creates_missing_tables_and_preserves_existing_rows(tmp_path):
+    app = create_app({
+        "TESTING": True,
+        "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 'init-test.db'}",
+        "UPLOAD_FOLDER": str(tmp_path / "uploads"),
+        "SECRET_KEY": "test-customer-secret-key",
+        "ADMIN_TOKEN_SECRET": "test-admin-secret-key",
+    })
+    with app.app_context():
+        Category.__table__.create(db.engine)
+        db.session.add(Category(name="Existing Category", slug="existing-category"))
+        db.session.commit()
+
+    initialize_database(app)
+
+    with app.app_context():
+        assert Category.query.filter_by(slug="existing-category").one().name == "Existing Category"
+        assert set(db.metadata.tables).issubset(set(inspect(db.engine).get_table_names()))
+        db.session.remove()
+        db.drop_all()
 
 
 def test_uploaded_image_route_serves_files_from_configured_upload_folder(tmp_path):

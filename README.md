@@ -122,8 +122,37 @@ Where multiple photographs list different pack structures or prices for similar 
 
 ## Deployment Preparation
 
-The frontend and backend are prepared for separate Vercel and Railway deployments.
+The frontend and backend are prepared for separate Vercel, Render, and Railway deployments.
 No public deployment is performed by this repository setup.
+
+### Render backend with PostgreSQL
+
+Configure the Render web service with:
+
+- **Root Directory:** `backend`
+- **Build Command:** `pip install -r requirements.txt`
+- **Pre-Deploy Command:** `python init_db.py`
+- **Start Command:** `gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 app:app`
+- **Health Check Path:** `/api/health`
+
+Set these variables in the Render service environment, using the PostgreSQL
+internal connection URL provided by Render and keeping secret values out of Git:
+
+```text
+FLASK_ENV=production
+DATABASE_URL=<Render PostgreSQL internal connection URL>
+SECRET_KEY=<set a strong secret in Render>
+ADMIN_TOKEN_SECRET=<set a different strong secret in Render>
+CORS_ORIGINS=https://<your-frontend-domain>
+```
+
+`init_db.py` imports the ORM models and runs `db.create_all()` before the new
+service version starts. This creates missing tables without dropping tables or
+deleting existing rows; it does not alter existing table definitions. Use
+versioned migrations for future schema changes. The command creates schema
+only—it does not seed categories, menu items, or an admin account. Check the
+database contents before running `seed.py`; seeding is a separate, deliberate
+operation and should not be configured as the recurring start command.
 
 ### Railway backend with persistent SQLite
 
